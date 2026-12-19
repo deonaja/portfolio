@@ -1,0 +1,123 @@
+---
+const email = 'deonpwa@gmail.com';
+---
+
+<section class="section" aria-labelledby="about-title">
+  <h2 id="about-title" class="section__title">About</h2>
+  <p class="about__lead">
+    I grew up in Mengwi, Bali, and moved to Bandung to study IT at Telkom University. I like work that someone else can check: a
+    live app, a model tested on data it never saw, a fix with a pull request behind it.
+  </p>
+  <p class="about__body">
+    I teach four lab classes as an assistant, and I write down what did not work as carefully as what did. I am in my final
+    semester with no classes left, so I can work full-time for three to six months, starting now.
+  </p>
+</section>
+
+<section class="section contact" aria-labelledby="contact-title">
+  <h2 id="contact-title" class="contact__title">Let’s work together.</h2>
+  <a class="contact__cta" href={`mailto:${email}`}>Email me</a>
+  <nav class="contact__links" aria-label="Elsewhere">
+    <a href="https://github.com/deonaja" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/made-naradeon" rel="noopener">LinkedIn</a>
+    <span class="contact__cv">CV:
+      <a href="/cv/CV_Made_Naradeon_SWE_FullStack.pdf">Software</a>
+      <a href="/cv/CV_Made_Naradeon_AI_ComputerVision.pdf">Vision</a>
+      <a href="/cv/CV_Made_Naradeon_Security.pdf">Security</a>
+    </span>
+  </nav>
+</section>
+
+<footer class="footer">
+  <span>Made Naradeon Handika Pramesta</span>
+  <span class="footer__mono">2026</span>
+</footer>
+
+<style>
+  .about__lead {
+    margin: 32px 0 0;
+    max-width: 30ch;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 1.05rem + 1.5vw, 2.125rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .about__body {
+    margin: 24px 0 0;
+    max-width: 58ch;
+    font-size: 1.125rem;
+    color: var(--color-ink-muted);
+  }
+
+  .contact {
+    text-align: center;
+  }
+
+  .contact__title {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);
+    letter-spacing: -0.035em;
+  }
+
+  .contact__cta {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 18px 30px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .contact__cta:hover {
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 28px;
+    margin-top: 28px;
+    font-weight: 500;
+  }
+
+  .contact__links a {
+    text-decoration: none;
+  }
+
+  .contact__cv {
+    display: inline-flex;
+    gap: 12px;
+    color: var(--color-ink-muted);
+  }
+
+  .contact__cv a {
+    color: var(--color-ink);
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: clamp(88px, 10vw, 140px);
+    padding: 28px 0;
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+
+  .footer__mono {
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact__cta {
+      transition: none;
+    }
+  }
+</style>

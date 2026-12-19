@@ -1,0 +1,333 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SiteBar from '../../components/SiteBar.astro';
+import Diagram from '../../components/Diagram.astro';
+import Arrow from '../../components/Arrow.astro';
+import { TRACK_LABEL } from '../../data/work';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return entries.map((entry, i) => ({
+    params: { section: entry.data.section, slug: entry.id },
+    props: { entry, next: entries[(i + 1) % entries.length] },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  next: CollectionEntry<'work'>;
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const nextHref = `/${next.data.section}/${next.id}`;
+---
+
+<Base title={`${d.title} · Made Naradeon`} description={d.summary}>
+  <SiteBar />
+  <main class="page case">
+    <header class="case__head">
+      <h1 class="case__title">{d.title}</h1>
+      <p class="case__summary">{d.summary}</p>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>{d.role}</dd></div>
+        <div><dt>Team</dt><dd>{d.team}</dd></div>
+        <div><dt>When</dt><dd class="mono">{d.period}</dd></div>
+        <div><dt>Tracks</dt><dd>{d.tracks.map((t) => TRACK_LABEL[t]).join(' · ')}</dd></div>
+      </dl>
+      {
+        d.links.length > 0 && (
+          <nav class="case__links" aria-label="Links">
+            {d.links.map((l) => (
+              <a href={l.href} rel="noopener noreferrer">
+                {l.label}
+                <Arrow />
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </header>
+
+    <div
+      class={`visual thumb--${d.visual.kind}`}
+      data-thumb
+      data-thumb-host
+      data-reveal={d.visual.kind === 'image' ? '' : undefined}
+      data-figure={d.visual.kind === 'figure' ? d.visual.text : undefined}
+    >
+      <canvas role="img" aria-label={d.visual.alt}></canvas>
+      {d.visual.kind === 'image' && <img src={d.visual.src} alt="" width="1200" height="750" decoding="async" />}
+    </div>
+
+    <section class="block" aria-labelledby="part-title">
+      <h2 id="part-title" class="block__title">My part and the team’s</h2>
+      <p class="block__lead">{d.boundary}</p>
+      <Diagram kind={d.diagram} />
+    </section>
+
+    <article class="prose">
+      <Content />
+    </article>
+
+    <section class="block stack" aria-labelledby="stack-title">
+      <h2 id="stack-title" class="block__title">Stack</h2>
+      <ul class="tags tags--wide">
+        {d.stack.map((s) => <li>{s}</li>)}
+      </ul>
+    </section>
+
+    <nav class="next" aria-label="Next case study">
+      <a href={nextHref} aria-label={`Next case study: ${next.data.title}`}>
+        <span class="next__title">{next.data.title}<Arrow direction="right" /></span>
+      </a>
+      <a class="next__mail" href="mailto:deonpwa@gmail.com">Email me</a>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .case {
+    padding-bottom: 96px;
+  }
+
+  .case__head {
+    padding-top: clamp(40px, 7vw, 96px);
+    max-width: 860px;
+  }
+
+  .tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tags li {
+    font: 500 0.8125rem / 1 var(--font-mono);
+    border: 1px solid rgb(14 15 15 / 0.18);
+    border-radius: 999px;
+    padding: 6px 10px;
+  }
+
+  .case__title {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .case__summary {
+    margin: 18px 0 0;
+    max-width: 52ch;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+    line-height: 1.5;
+  }
+
+  .facts {
+    margin: 32px 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px 32px;
+  }
+
+  .facts dt {
+    font: 500 0.875rem / 1 var(--font-sans);
+    color: var(--color-ink-muted);
+  }
+
+  .facts dd {
+    margin: 8px 0 0;
+    font-size: 1rem;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+  }
+
+  .case__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .case__links a {
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    border: 1px solid rgb(14 15 15 / 0.2);
+    border-radius: 999px;
+    padding: 10px 16px;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .case__links a:hover {
+    border-color: var(--color-accent);
+  }
+
+  .visual {
+    position: relative;
+    margin-top: clamp(40px, 6vw, 72px);
+    aspect-ratio: 16 / 8;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .visual canvas,
+  .visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .visual img {
+    object-fit: cover;
+    object-position: top center;
+    opacity: 0;
+    filter: blur(6px);
+    transition:
+      opacity 600ms var(--ease-out),
+      filter 700ms var(--ease-out);
+  }
+
+  .visual canvas {
+    transition: opacity 600ms var(--ease-out);
+  }
+
+  .visual.thumb--image:hover img,
+  .visual.is-revealed img {
+    opacity: 1;
+    filter: none;
+  }
+
+  .visual.thumb--image:hover canvas,
+  .visual.is-revealed canvas {
+    opacity: 0;
+  }
+
+  .visual[data-reveal] {
+    cursor: zoom-in;
+  }
+
+  .block {
+    padding-top: clamp(64px, 8vw, 112px);
+  }
+
+  .block__title,
+  .prose :global(h2) {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    letter-spacing: -0.025em;
+  }
+
+  .block__lead {
+    margin: 16px 0 32px;
+    max-width: 64ch;
+    font-size: 1.0625rem;
+    color: var(--color-ink-muted);
+  }
+
+  .prose {
+    max-width: 68ch;
+  }
+
+  .prose :global(h2) {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+
+  .prose :global(p) {
+    margin: 16px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+  }
+
+  .prose :global(code) {
+    font: 500 0.875em var(--font-mono);
+    background: var(--color-code);
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+
+  .tags--wide {
+    margin-top: 20px;
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-top: clamp(80px, 10vw, 140px);
+  }
+
+  .next a {
+    text-decoration: none;
+  }
+
+  .next__title {
+    display: block;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    letter-spacing: -0.025em;
+  }
+
+  .next__mail {
+    padding: 16px 26px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 600;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .next__mail:hover {
+    transform: translateY(-2px);
+  }
+
+  .next__mail:hover {
+    color: #fff;
+  }
+
+  @media (max-width: 760px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .visual {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .visual img,
+    .visual canvas,
+    .case__links a,
+    .next__mail {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { mountThumbs } from '../../lib/thumbs';
+  mountThumbs();
+
+  // Touch screens have no hover: a tap toggles between the dots and the real image.
+  for (const visual of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
+    visual.addEventListener('click', () => visual.classList.toggle('is-revealed'));
+  }
+</script>

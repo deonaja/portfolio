@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import Record from '../components/Record.astro';
+import Closing from '../components/Closing.astro';
+---
+
+<Base
+  title="Made Naradeon (Deon) · Software, computer vision, security"
+  description="Final-year IT student at Telkom University. Live web apps, an IEEE paper on medical imaging, and 2nd place at an international CTF. Open to a 3–6 month internship."
+>
+  <script
+    is:inline
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'Made Naradeon Handika Pramesta',
+      alternateName: 'Deon',
+      jobTitle: 'Software engineering and computer vision intern',
+      alumniOf: 'Telkom University',
+      sameAs: ['https://github.com/deonaja', 'https://www.linkedin.com/in/made-naradeon'],
+    })}
+  />
+  <main>
+    <Hero />
+    <div class="page">
+      <Work />
+      <Record />
+      <Closing />
+    </div>
+  </main>
+</Base>

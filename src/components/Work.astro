@@ -1,0 +1,250 @@
+---
+import { TRACK_LABEL, WORK } from '../data/work';
+import Arrow from './Arrow.astro';
+---
+
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="work__head">
+    <h2 id="work-title" class="section__title">Selected work</h2>
+    <p class="work__status" aria-live="polite" data-work-status></p>
+    <button class="work__all" type="button" hidden data-work-reset>Show all</button>
+  </div>
+
+  <ol class="work" data-work>
+    {
+      WORK.map((item) => (
+        <li class="row" data-tracks={item.tracks.join(' ')} data-thumb-host>
+          <div class={`thumb thumb--${item.visual.kind}`} data-thumb data-figure={item.visual.kind === 'figure' ? item.visual.text : undefined}>
+            <canvas role="img" aria-label={item.visual.alt} />
+            {item.visual.kind === 'image' && <img src={item.visual.src} alt="" loading="lazy" decoding="async" width="1200" height="750" />}
+          </div>
+          <div class="row__body">
+            <h3 class="row__title">
+              <a href={item.href}>{item.title}</a>
+            </h3>
+            <p class="row__summary">{item.summary}</p>
+            <p class="row__role">{item.role}</p>
+          </div>
+          <div class="row__meta">
+            <ul class="tags" aria-label="Tracks">
+              {item.tracks.map((t) => <li data-tag={t}>{TRACK_LABEL[t]}</li>)}
+            </ul>
+            {item.external && (
+              <a class="row__out" href={item.external.href} rel="noopener noreferrer" aria-label={`${item.external.label}: ${item.title}`}>
+                {item.external.label}
+                <Arrow />
+              </a>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .work__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .work__status {
+    margin: 0 0 0 auto;
+    font-size: 0.9375rem;
+    color: var(--color-ink-muted);
+  }
+
+  .work__status:empty {
+    display: none;
+  }
+
+  .work__all {
+    font: 500 0.9375rem / 1 var(--font-sans);
+    color: var(--color-ink);
+    background: transparent;
+    border: 1px solid rgb(14 15 15 / 0.2);
+    border-radius: 999px;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+
+  .work {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr) auto;
+    gap: 40px;
+    align-items: center;
+    padding: 44px 0;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .work[data-focus='software'] .row:not([data-tracks~='software']),
+  .work[data-focus='vision'] .row:not([data-tracks~='vision']),
+  .work[data-focus='security'] .row:not([data-tracks~='security']) {
+    opacity: 0.4;
+  }
+
+  .thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .thumb canvas,
+  .thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .thumb img {
+    object-fit: cover;
+    object-position: top center;
+    opacity: 0;
+    filter: blur(6px);
+    transition:
+      opacity 500ms var(--ease-out),
+      filter 600ms var(--ease-out);
+  }
+
+  .thumb canvas {
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  .row:hover .thumb--image img,
+  .row:focus-within .thumb--image img {
+    opacity: 1;
+    filter: none;
+  }
+
+  .row:hover .thumb--image canvas,
+  .row:focus-within .thumb--image canvas {
+    opacity: 0;
+  }
+
+  .row__title {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .row__title a {
+    text-decoration: none;
+  }
+
+  .row__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .row {
+    position: relative;
+  }
+
+  .row__summary {
+    margin: 10px 0 0;
+    max-width: 52ch;
+    font-size: 1.0625rem;
+  }
+
+  .row__role {
+    margin: 8px 0 0;
+    max-width: 52ch;
+    font-size: 0.9375rem;
+    color: var(--color-ink-muted);
+  }
+
+  .row__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+  }
+
+  .tags li {
+    font: 500 0.8125rem / 1 var(--font-sans);
+    border: 1px solid rgb(14 15 15 / 0.18);
+    border-radius: 999px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+
+  .row__out {
+    position: relative;
+    z-index: 1;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .row__meta {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row,
+    .thumb img,
+    .thumb canvas {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { mountThumbs } from '../lib/thumbs';
+
+  mountThumbs();
+
+  const list = document.querySelector<HTMLElement>('[data-work]');
+  const status = document.querySelector<HTMLElement>('[data-work-status]');
+  const LABEL: Readonly<Record<string, string>> = { software: 'Software', vision: 'Vision', security: 'Security' };
+  const reset = document.querySelector<HTMLButtonElement>('[data-work-reset]');
+  const TRACKS = ['software', 'vision', 'security'] as const;
+  type Track = (typeof TRACKS)[number];
+  const isTrack = (v: unknown): v is Track => typeof v === 'string' && (TRACKS as readonly string[]).includes(v);
+
+  function focusTrack(track: Track | null): void {
+    if (!list || !reset) return;
+    if (track) list.dataset.focus = track;
+    else delete list.dataset.focus;
+    reset.hidden = track === null;
+    if (status) status.textContent = track ? `Showing ${LABEL[track]}` : '';
+  }
+
+  document.addEventListener('portrait:track', (event) => {
+    const track = (event as CustomEvent<unknown>).detail;
+    if (isTrack(track)) focusTrack(track);
+  });
+  reset?.addEventListener('click', () => focusTrack(null));
+</script>

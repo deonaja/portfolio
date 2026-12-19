@@ -1,0 +1,230 @@
+---
+const tracks = [
+  { mode: 'circuit', label: 'Software' },
+  { mode: 'dots', label: 'Vision' },
+  { mode: 'scan', label: 'Security' },
+] as const;
+const initialMode = 'dots';
+---
+
+<section class="hero" aria-label="Introduction">
+  <canvas
+    class="hero__canvas"
+    data-portrait
+    data-grid="/portrait-grid.json"
+    data-mode={initialMode}
+    aria-hidden="true"></canvas>
+  <noscript>
+    <img class="hero__fallback" src="/portrait-fallback.png" alt="Portrait of Deon drawn as dots" />
+  </noscript>
+
+  <header class="hero__bar">
+    <span class="hero__mark">Deon</span>
+    <a class="hero__mail" href="mailto:deonpwa@gmail.com">Email</a>
+  </header>
+
+  <h1 class="hero__name">Made Naradeon</h1>
+
+  <nav class="dock" aria-label="Choose how the portrait is drawn">
+    {
+      tracks.map((t) => (
+        <button class="dock__track" type="button" disabled data-mode={t.mode} aria-pressed={t.mode === initialMode ? 'true' : 'false'}>
+          {t.label}
+        </button>
+      ))
+    }
+    <a class="dock__action" href="#work">See work</a>
+  </nav>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+  }
+
+  .hero__canvas,
+  .hero__fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+  }
+
+  .hero__fallback {
+    object-fit: contain;
+    object-position: bottom center;
+  }
+
+  .hero__bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 28px;
+  }
+
+  .hero__mark {
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+  }
+
+  .hero__mail {
+    pointer-events: auto;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .hero__name {
+    position: absolute;
+    top: 13%;
+    inset-inline: 0;
+    z-index: 2;
+    margin: 0;
+    text-align: center;
+    font-weight: 500;
+    font-size: var(--text-name);
+    letter-spacing: -0.03em;
+    pointer-events: none;
+  }
+
+  .dock {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--color-dock);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.06),
+      0 18px 40px -18px rgb(0 0 0 / 0.35);
+    white-space: nowrap;
+  }
+
+  .dock__track {
+    font: 500 0.9375rem / 1 var(--font-sans);
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .dock__track:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .dock__track:not(:disabled):hover {
+    background: rgb(14 15 15 / 0.07);
+  }
+
+  .dock__track[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+
+  .dock__action {
+    margin-left: 4px;
+    font: 600 0.9375rem / 1 var(--font-sans);
+    color: #fff;
+    background: var(--color-accent);
+    border-radius: 999px;
+    padding: 12px 20px;
+    text-decoration: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .dock__action:hover {
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 600px) {
+    .hero__bar {
+      padding: 18px 20px;
+    }
+    .hero__name {
+      top: 11%;
+    }
+    .dock {
+      bottom: 20px;
+      gap: 2px;
+    }
+    .dock__track,
+    .dock__action {
+      padding: 11px 12px;
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock__track,
+    .dock__action {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { mountPortrait, type Mode } from '../lib/portrait';
+
+  const MODES: readonly Mode[] = ['circuit', 'dots', 'scan'];
+  const TRACK_OF: Readonly<Record<Mode, string>> = { circuit: 'software', dots: 'vision', scan: 'security' };
+  const isMode = (value: string | undefined): value is Mode => MODES.includes(value as Mode);
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-portrait]');
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.dock__track'));
+
+  if (canvas) {
+    const initial = canvas.dataset.mode;
+    mountPortrait(canvas, {
+      gridUrl: canvas.dataset.grid ?? '/portrait-grid.json',
+      initialMode: isMode(initial) ? initial : 'dots',
+      portraitShare: 0.84,
+    })
+      .then((portrait) => {
+        // Expose the canvas to assistive tech only once it actually shows the portrait.
+        canvas.removeAttribute('aria-hidden');
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', 'Portrait of Deon drawn as dots that react to the pointer');
+        for (const button of buttons) {
+          button.disabled = false;
+          button.addEventListener('click', () => {
+            const mode = button.dataset.mode;
+            if (!isMode(mode)) return;
+            for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+            portrait.setMode(mode);
+            document.dispatchEvent(new CustomEvent('portrait:track', { detail: TRACK_OF[mode] }));
+          });
+        }
+      })
+      .catch(() => {
+        const img = new Image();
+        img.src = '/portrait-fallback.png';
+        img.alt = 'Portrait of Deon drawn as dots';
+        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center';
+        canvas.replaceWith(img);
+        for (const button of buttons) button.hidden = true;
+      });
+  }
+</script>

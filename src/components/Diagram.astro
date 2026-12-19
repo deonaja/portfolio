@@ -1,0 +1,302 @@
+---
+/**
+ * Architecture and process diagrams for the case studies, drawn in the site's
+ * own language: ink boxes for the team's parts, a solid blue outline for parts
+ * that are mine, a dashed blue outline for parts built together.
+ */
+type Owner = 'mine' | 'shared' | 'team';
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  title: string;
+  lines: string[];
+  owner: Owner;
+}
+interface Diagram {
+  height: number;
+  label: string;
+  boxes: Box[];
+  edges: number[][];
+}
+
+interface Props {
+  kind: 'djc' | 'ultrasound' | 'skin' | 'hydravision' | 'ctf';
+}
+
+const DIAGRAMS: Record<Props['kind'], Diagram> = {
+  djc: {
+    height: 490,
+    label: 'Difabel Jabar Connect architecture',
+    boxes: [
+      { x: 30, y: 40, w: 280, h: 130, title: 'React 18 app', lines: ['my hardening: PR #39, CSP', 'dashboards wired to the API'], owner: 'shared' },
+      { x: 360, y: 40, w: 280, h: 130, title: 'Express 5 API', lines: ['core endpoints by the team', 'my hardening: PR #41'], owner: 'shared' },
+      { x: 690, y: 40, w: 280, h: 130, title: 'MySQL 8.4', lines: ['users, services, bookings'], owner: 'team' },
+      { x: 690, y: 210, w: 280, h: 110, title: 'Redis 7.4', lines: ['token blacklist, rate limits'], owner: 'mine' },
+      { x: 360, y: 210, w: 280, h: 110, title: 'Socket.IO chat', lines: ['per-booking, accessible'], owner: 'shared' },
+      { x: 30, y: 360, w: 940, h: 90, title: 'Docker Compose dev stack · Nginx fallback · GitHub Actions CI', lines: ['CI runs the team’s 78 test files'], owner: 'mine' },
+    ],
+    edges: [
+      [310, 105, 360, 105],
+      [640, 105, 690, 105],
+      [640, 140, 665, 140, 665, 265, 690, 265],
+      [500, 170, 500, 210],
+      [170, 170, 170, 265, 360, 265],
+    ],
+  },
+  ultrasound: {
+    height: 500,
+    label: 'Breast ultrasound study and the Lumira AI app',
+    boxes: [
+      { x: 30, y: 40, w: 180, h: 130, title: 'Data', lines: ['BUSI + Mendeley', '1,030 images'], owner: 'team' },
+      { x: 240, y: 40, w: 190, h: 130, title: 'Preprocess', lines: ['224 × 224', 'median filter'], owner: 'team' },
+      { x: 460, y: 40, w: 300, h: 130, title: '5 pretrained CNNs', lines: ['VGG16, VGG19, InceptionV3,', 'Xception, ResNet50'], owner: 'team' },
+      { x: 790, y: 40, w: 180, h: 130, title: 'ResNet50', lines: ['90.29% accuracy', '88.74% F1'], owner: 'team' },
+      { x: 30, y: 210, w: 450, h: 100, title: 'Literature review and data taxonomy', lines: ['my part of the paper'], owner: 'mine' },
+      { x: 30, y: 350, w: 450, h: 120, title: 'Lumira AI dashboards', lines: ['admin, doctor, patient · login', 'Vue 3, Tailwind, Supabase'], owner: 'mine' },
+      { x: 510, y: 350, w: 460, h: 120, title: 'Image canvas', lines: ['ultrasound next to Grad-CAM', 'lesion annotation, saved as new data'], owner: 'shared' },
+    ],
+    edges: [
+      [210, 105, 240, 105],
+      [430, 105, 460, 105],
+      [760, 105, 790, 105],
+      [880, 170, 880, 350],
+      [480, 410, 510, 410],
+    ],
+  },
+  skin: {
+    height: 380,
+    label: 'Two skin lesion studies',
+    boxes: [
+      { x: 30, y: 40, w: 290, h: 130, title: 'Thesis data', lines: ['HAM10000, 64/16/20', 'no lesion in two splits'], owner: 'mine' },
+      { x: 355, y: 40, w: 290, h: 130, title: 'Image + metadata', lines: ['ConvNeXt-V2-Tiny', 'metadata network, visual skip'], owner: 'mine' },
+      { x: 680, y: 40, w: 290, h: 130, title: 'Finding', lines: ['naive fusion −2.65 F1', 'skip only restores parity'], owner: 'mine' },
+      { x: 30, y: 220, w: 290, h: 130, title: 'Independent study', lines: ['pre-registered, 5 folds', 'grouped by lesion'], owner: 'mine' },
+      { x: 355, y: 220, w: 290, h: 130, title: 'CNN vs foundation', lines: ['PanDerm-L, DINOv3', 'fusion vs LoRA'], owner: 'mine' },
+      { x: 680, y: 220, w: 290, h: 130, title: 'Finding', lines: ['LoRA best: 80.61 macro F1', '50.95 on BCN20000'], owner: 'mine' },
+    ],
+    edges: [
+      [320, 105, 355, 105],
+      [645, 105, 680, 105],
+      [320, 285, 355, 285],
+      [645, 285, 680, 285],
+    ],
+  },
+  hydravision: {
+    height: 460,
+    label: 'HydraVision architecture',
+    boxes: [
+      { x: 30, y: 40, w: 280, h: 130, title: 'Vue 3 + TypeScript', lines: ['all user and admin screens', 'webcam or dermatoscope'], owner: 'mine' },
+      { x: 360, y: 40, w: 280, h: 130, title: 'API proxy and auth', lines: ['Vite /api proxy', 'Sanctum bearer tokens'], owner: 'mine' },
+      { x: 690, y: 40, w: 280, h: 130, title: 'Laravel 13 backend', lines: ['built by Arya Wijaya'], owner: 'team' },
+      { x: 690, y: 210, w: 280, h: 100, title: 'MySQL 8.0', lines: ['scan history'], owner: 'team' },
+      { x: 360, y: 210, w: 280, h: 100, title: 'MobileNetV4 service', lines: ['FastAPI, by Daffa Fairuz'], owner: 'team' },
+      { x: 30, y: 350, w: 940, h: 80, title: 'docker-compose.yml: frontend, backend, database, model service', lines: [], owner: 'mine' },
+    ],
+    edges: [
+      [310, 105, 360, 105],
+      [640, 105, 690, 105],
+      [830, 170, 830, 210],
+      [690, 140, 665, 140, 665, 260, 640, 260],
+    ],
+  },
+  ctf: {
+    height: 240,
+    label: 'Country-to-Country CTF 2026 timeline',
+    boxes: [
+      { x: 30, y: 40, w: 280, h: 160, title: 'Feb 2026', lines: ['qualifier', 'individual, online'], owner: 'mine' },
+      { x: 360, y: 40, w: 280, h: 160, title: '11–13 Aug 2026', lines: ['onsite final in Bali', 'team PTR-CAT', '29 jeopardy challenges'], owner: 'shared' },
+      { x: 690, y: 40, w: 280, h: 160, title: '2nd place', lines: ['international', 'INCS-CoE', 'Universitas Indonesia'], owner: 'shared' },
+    ],
+    edges: [
+      [310, 105, 360, 105],
+      [640, 105, 690, 105],
+    ],
+  },
+};
+
+const { kind } = Astro.props;
+const d = DIAGRAMS[kind];
+const owners = new Set(d.boxes.map((b) => b.owner));
+const legend: { owner: Owner; label: string }[] = [
+  { owner: 'mine', label: 'My part' },
+  { owner: 'shared', label: 'Built together' },
+  { owner: 'team', label: 'The team’s part' },
+].filter((l) => owners.has(l.owner as Owner)) as { owner: Owner; label: string }[];
+const points = (e: number[]) => e.reduce<string[]>((acc, v, i) => (i % 2 === 0 ? [...acc, `${v},${e[i + 1]}`] : acc), []).join(' ');
+---
+
+<figure class="diagram">
+  <div class="diagram__scroll">
+    <svg viewBox={`0 0 1000 ${d.height}`} role="img" aria-label={d.label}>
+      <defs>
+        <marker id={`arrow-${kind}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="diagram__head" d="M0 0L10 5L0 10z"></path>
+        </marker>
+      </defs>
+      {d.edges.map((e) => <polyline class="diagram__edge" points={points(e)} marker-end={`url(#arrow-${kind})`} />)}
+      {
+        d.boxes.map((b) => (
+          <g>
+            <rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              rx="14"
+              class={`diagram__box diagram__box--${b.owner}`}
+            />
+            <text x={b.x + 20} y={b.y + 38} class="diagram__title">{b.title}</text>
+            {b.lines.map((line, i) => (
+              <text x={b.x + 20} y={b.y + 70 + i * 26} class="diagram__line">{line}</text>
+            ))}
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  <ol class="diagram__list" aria-label={d.label}>
+    {
+      d.boxes.map((b) => (
+        <li class={`node node--${b.owner}`}>
+          <strong>{b.title}</strong>
+          {b.lines.map((line) => (
+            <span>{line}</span>
+          ))}
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="diagram__legend">
+    {
+      legend.map((l) => (
+        <span>
+          <i class={`swatch swatch--${l.owner}`} aria-hidden="true" />
+          {l.label}
+        </span>
+      ))
+    }
+  </figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+  }
+
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .diagram__list {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 12px;
+  }
+
+  .node {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-ink);
+    font-size: 0.9375rem;
+    color: var(--color-ink-muted);
+  }
+
+  .node strong {
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--color-ink);
+  }
+
+  .node--mine {
+    border: 2.5px solid var(--color-accent);
+  }
+
+  .node--shared {
+    border: 2.5px dashed var(--color-accent);
+  }
+
+  @media (max-width: 760px) {
+    .diagram__scroll {
+      display: none;
+    }
+    .diagram__list {
+      display: grid;
+    }
+  }
+
+  .diagram__title {
+    font: 600 22px var(--font-sans);
+    fill: var(--color-ink);
+  }
+
+  .diagram__line {
+    font: 400 18px var(--font-sans);
+    fill: var(--color-ink-muted);
+  }
+
+  .diagram__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    color: var(--color-ink-muted);
+  }
+
+  .diagram__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 22px;
+    height: 14px;
+    border-radius: 4px;
+    border: 2px solid var(--color-accent);
+  }
+
+  .swatch--shared {
+    border-style: dashed;
+  }
+
+  .swatch--team {
+    border: 1.5px solid var(--color-ink);
+  }
+
+  .diagram__edge {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  .diagram__head {
+    fill: var(--color-ink);
+  }
+
+  .diagram__box {
+    fill: var(--color-surface);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  .diagram__box--mine,
+  .diagram__box--shared {
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+  }
+
+  .diagram__box--shared {
+    stroke-dasharray: 8 6;
+  }
+</style>

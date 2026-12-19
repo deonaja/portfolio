@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteBar from '../components/SiteBar.astro';
+---
+
+<Base title="Page not found · Made Naradeon" description="This page does not exist.">
+  <SiteBar />
+  <main class="page missing">
+    <p class="missing__code" aria-hidden="true">404</p>
+    <h1 class="missing__title">This page does not exist.</h1>
+    <p class="missing__body">The link may be old, or the address has a typo.</p>
+    <a class="missing__home" href="/">Go to the home page</a>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    min-height: 70svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .missing__code {
+    margin: 0;
+    font: 500 0.875rem / 1 var(--font-mono);
+    color: var(--color-ink-muted);
+  }
+
+  .missing__title {
+    margin: 16px 0 0;
+    font-weight: 500;
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+    letter-spacing: -0.035em;
+  }
+
+  .missing__body {
+    margin: 12px 0 0;
+    color: var(--color-ink-muted);
+  }
+
+  .missing__home {
+    margin-top: 28px;
+    padding: 16px 26px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .missing__home:hover {
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .missing__home {
+      transition: none;
+    }
+  }
+</style>

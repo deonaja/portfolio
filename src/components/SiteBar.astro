@@ -1,0 +1,36 @@
+---
+/** Top bar for inner pages: same mark and email link as the hero. */
+---
+
+<header class="bar">
+  <a class="bar__mark" href="/">Deon</a>
+  <a class="bar__mail" href="mailto:deonpwa@gmail.com">Email</a>
+</header>
+
+<style>
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 28px;
+  }
+
+  .bar__mark {
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .bar__mail {
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    .bar {
+      padding: 18px 20px;
+    }
+  }
+</style>
